@@ -620,6 +620,8 @@ def main():
         warn("LM Studio 正在运行。为确保文件不被占用，请先完全退出。")
         print("  macOS: 退出应用窗口后，还需在菜单栏图标处选择 Quit")
         print()
+        if not sys.stdin.isatty():
+            die("非交互环境且 LM Studio 正在运行，请先退出后重试，或加 --yes 跳过此检查")
         ans = input("已退出？输入 y 继续，其它键中止: ").strip().lower()
         if ans != "y":
             print("已中止。")
