@@ -110,7 +110,7 @@ LM Studio 是 Electron 应用，UI 文本编译进 `.webpack/renderer/*.js`。�
 
 `pr-official/` 目录包含提交到 [lmstudio-ai/localization](https://github.com/lmstudio-ai/localization) 所需的全部内容：
 
-- `zh-CN/*.json` —— 补齐 57 个缺失键后的完整文件，键序与 `en/` 一致
+- `zh-CN/*.json` —— 补齐 94 个缺失键后的完整文件，键序与 `en/` 一致
 - `PR_BODY.md` —— PR 描述
 - `HOWTO.md` —— 逐步操作步骤（含 CLA 声明）
 

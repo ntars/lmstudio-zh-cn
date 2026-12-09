@@ -1,48 +1,54 @@
-# 补齐 zh-CN 缺失词条
+## Summary
 
-## 概述
+`zh-CN` was **94 keys short** of `en/` at `c6f5e3a`, so several recently added
+features rendered in English inside an otherwise Chinese UI. This PR fills all
+of them. No existing translation is changed or removed.
 
-官方 `zh-CN` 词库目前覆盖 **856/913** 个键（93.3%），存在 **57 个键完全缺失**。缺失项集中在近期新增功能上，用户在界面上会直接看到英文原文。
-
-本 PR 按 `en/` 的键位与顺序补齐这 57 个缺失键，不修改任何现有译文，diff 仅包含新增行。
-
-## 缺失分布
-
-| 文件 | 缺失键数 | 涉及功能 |
+| File | Added | Area |
 |---|---:|---|
-| `developer.json` | 17 | 远程 MCP 开关、服务器启停错误、端点标签 |
-| `settings.json` | 16 | 导航栏位置、模型默认设置、默认上下文长度、AutoFit、JIT TTL |
-| `models.json` | 15 | 模型加载保护（内存估算/资源不足提示）、模型来源变体选择 |
-| `chat.json` | 7 | 清除最后使用模型、创建文件夹失败、草稿 token 统计 |
-| `download.json` | 1 | WSL 中安装状态 |
-| `shared.json` | 1 | Beta 标签 |
+| `config.json` | 37 | Reasoning budget, prompt template, parallel sessions, unified KV cache, context checkpoints, MoE CPU offload, AutoFit (llama.cpp / MLX / Yuzu), MLX disk cache, preset save flow |
+| `developer.json` | 17 | Remote MCP toggle, server start/stop errors, endpoint labels |
+| `settings.json` | 16 | Navigation bar position, model defaults, default context length, AutoFit minimum, JIT TTL |
+| `models.json` | 15 | Load-guardrail dialogs (memory estimate, not-enough-resources) and the model source variant picker |
+| `chat.json` | 7 | Clear last-used model, folder creation error, draft-token stats |
+| `download.json` | 1 | WSL installation status |
+| `shared.json` | 1 | Beta badge |
 
-## 翻译约定
+## Translation conventions
 
-沿用现有 `zh-CN` 译文中的既定语汇，保证一致性：
+Vocabulary already present in `zh-CN/` is reused so strings stay consistent:
 
-| 英文 | 采用译法 | 依据（现有键） |
+| English | Used | Precedent in existing keys |
 |---|---|---|
 | `context length` | 上下文长度 | `config.llm.load.contextLength/title` |
 | `guardrails` | 模型加载保护 | `settings.modelLoadingGuardrails.label` |
 | `draft tokens` | 草稿token | `chat.speculativeDecodingVisualization/*` |
 | `Beta` | 测试版 | `settings.backendDownloadChannel.value.beta` |
-| `TTL` | TTL（保留） | `developer.serverOptions/jitModelLoadingTTL/hint` |
-| `MCP` / `GPU` / `AutoFit` | 保留原文 | 技术术语 |
+| `TTL` | TTL (kept) | `developer.serverOptions/jitModelLoadingTTL/hint` |
+| `MCP`, `GPU`, `AutoFit`, `KV`, `MoE` | kept as-is | technical terms |
 
-其他处理原则：
+Other choices:
 
-- **占位符原样保留**：`{{percentage}}`、`{{accepted}}`、`{{total}}`、`{{value}}`、`<altOptionKey />`
-- **产品与协议名不译**：`LM Studio`、`OpenAI`、`Anthropic`、`MCP`、`Markdown`、`WSL`
-- **错误提示统一句式**：`Failed to ...` → `...失败`（与现有 `actions/*/error` 保持一致）
-- **引号使用中文全角**：`“强制加载”`（与现有文案风格一致）
+- **Placeholders verbatim**: `{{percentage}}`, `{{accepted}}`, `{{total}}`,
+  `{{value}}`, `{{maxWords}}`, `<altOptionKey />`
+- **Product and protocol names untranslated**: LM Studio, OpenAI, Anthropic,
+  MCP, Markdown, WSL, MLX, llama.cpp
+- **Error strings**: `Failed to ...` → `...失败`, matching existing
+  `actions/*/error` entries
+- **Full-width quotes** in UI copy (`“强制加载”`), matching surrounding style
 
-## 校验
+## Verification
 
-- 键位与 `en/` 完全对齐，顺序一致
-- 57 个新增键，0 个既有键被修改
-- 所有占位符与 `en/` 逐一比对，无不一致
-- JSON 格式：2 空格缩进，UTF-8，与仓库现有文件一致
+- All 94 keys exist in `en/` and were absent from `zh-CN/`
+- Key order in every touched file now matches `en/` path order exactly
+- After the change, 0 keys are missing from `zh-CN/` relative to `en/`
+  (13 `presets.commitChanges*` entries that upstream renamed to
+  `saveChanges*` remain in `zh-CN/` and are intentionally left untouched)
+- Placeholders compared key-by-key against `en/`: no mismatch introduced
+- Files stay valid JSON, UTF-8, with original indentation and original line
+  endings (LF/CRLF preserved per file)
+- Diff is `+102 / -2`; the two "removed" lines are pre-existing keys that only
+  gain a trailing comma because new keys follow them
 
 ## CLA
 

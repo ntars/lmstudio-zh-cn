@@ -38,7 +38,7 @@
 - **平台安装脚本**：`install.sh`（macOS/Linux）、`install.ps1` + `install.bat`（Windows）
 
 - **官方 PR 补丁包 `pr-official/`**
-  - 补齐 `lmstudio-ai/localization` 的 `zh-CN` 缺失键 57 条
+  - 补齐 `lmstudio-ai/localization` 的 `zh-CN` 缺失键 94 条
   - 键序与 `en/` 完全一致，仅新增不修改
   - 附 `PR_BODY.md` 与 `HOWTO.md`（含 CLA 声明步骤）
 

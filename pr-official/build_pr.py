@@ -1,20 +1,67 @@
 #!/usr/bin/env python3
-"""Rebuild official lmstudio-ai/localization zh-CN files with the missing keys filled.
+"""Rebuild lmstudio-ai/localization zh-CN with all missing keys filled.
 
-Strategy: walk the `en/` tree in its original order and emit the same key order,
-taking each value from the existing `zh-CN/` file when present, otherwise from
-the translation table below. This produces a minimal, reviewable diff (only the
-61 gap keys change) and keeps identical key ordering to `en/`.
+Walks `en/` in its original order, takes each value from the existing `zh-CN/`
+file when present, otherwise from the table below. Result: minimal diff (only
+gap keys change) with key order identical to `en/`.
+
+Targets upstream main @ c6f5e3a (2026-12): 94 missing + 5 untranslated.
 """
-import json, os, collections
+import collections
+import json
+import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EN_DIR = "/tmp/lms_loc/en"
-ZH_DIR = "/tmp/lms_loc/zh-CN"
+REPO = "/tmp/localization"          # clean clone of ntars/localization
+EN_DIR = os.path.join(REPO, "en")
+ZH_DIR = os.path.join(REPO, "zh-CN")
 OUT = os.path.join(HERE, "zh-CN")
 
-# --- translations: 57 missing + 3 real untranslated --------------------------
 T = {
+"config.json": {
+  # ---- llm.prediction.reasoning ----
+  "llm.prediction.reasoning.budgetTokens/title": "推理预算",
+  "llm.prediction.reasoning.budgetTokens/subTitle": "思考过程的 token 预算：关闭则不限制，0 表示立即结束，N > 0 表示 token 预算为 N",
+  "reasoningBudgetUncheckedHint": "不限制",
+  # ---- llm.load 通用 ----
+  "llm.load.promptTemplate/title": "对话模板",
+  "llm.load.promptTemplate/subTitle": "引擎协议用于对话、工具调用、推理和多模态格式化的模板。修改后需重新加载模型。",
+  "llm.load.numParallelSessions/title": "最大并发推理数",
+  "llm.load.numParallelSessions/subTitle": "模型在同一时刻可执行的最大推理数量。并发时单次推理速度可能下降，但每次推理启动更快，整体吞吐量可以提高",
+  "llm.load.useUnifiedKvCache/title": "统一 KV 缓存",
+  "llm.load.useUnifiedKvCache/subTitle": "控制并发推理是否共享同一份 KV 缓存以节省内存。关闭后每次推理都能使用完整上下文长度，但会占用更多内存",
+  # ---- llama.cpp ----
+  "llm.load.llama.contextCheckpoints/title": "上下文检查点",
+  "llm.load.llama.contextCheckpoints/subTitle": "每个槽位保留的上下文检查点最大数量。较低的值可减少 SWA/循环模型的内存占用。设为 0 则禁用检查点。",
+  "llm.load.llama.reasoningBudgetMessage/title": "推理预算提示消息",
+  "llm.load.llama.reasoningBudgetMessage/subTitle": "推理预算耗尽时，注入到思考结束标记之前的消息（默认：无）",
+  "llm.load.numCpuExpertLayersRatio/title": "强制专家层运行在 CPU 上的层数",
+  "llm.load.numCpuExpertLayersRatio/subTitle": "强制将专家权重放入 CPU 的层数。可节省显存，且可能比部分 GPU 卸载更快。若模型能完全放入显存则不建议使用。",
+  "llm.load.numCpuExpertLayersRatio/info": "指定强制将专家层放入 CPU 的层数。注意力层保留在 GPU 上，可节省显存，同时保持推理速度较为可观。",
+  "llm.load.llama.autoFit/title": "根据硬件自动优化",
+  "llm.load.llama.autoFit/subTitle": "让 llama.cpp 在加载时根据可用内存自动选择上下文长度与 GPU 分配",
+  "llm.load.llama.physicalBatchSize/subTitle": "单次处理的提示词 token 最大数量。较大的值可能提升性能，但会占用更多内存",
+  # ---- MLX / Yuzu ----
+  "llm.load.mlx.autoFit/title": "自动上下文长度",
+  "llm.load.mlx.autoFit/subTitle": "让 MLX 运行时在加载时根据可用内存自动选择合适的上下文长度",
+  "llm.load.yuzu.autoFit/title": "自动上下文长度",
+  "llm.load.yuzu.autoFit/subTitle": "让运行时在加载时根据可用内存自动选择合适的上下文长度",
+  "llm.load.mlx.diskCache/title": "提示词磁盘缓存",
+  "llm.load.mlx.diskCache/subTitle": "将提示词状态缓存到磁盘，在多次请求之间复用",
+  # ---- presets ----
+  "presets.saveChanges": "保存",
+  "presets.saveChanges/description": "将更改保存到预设。",
+  "presets.saveChanges.manual": "检测到新字段。你可以选择将哪些更改包含到预设中。",
+  "presets.saveChanges.manual.hold.0": "按住",
+  "presets.saveChanges.manual.hold.1": "以选择要保存到预设的更改。",
+  "presets.saveChanges.saveAll.hold.0": "按住",
+  "presets.saveChanges.saveAll.hold.1": "以保存全部更改。",
+  "presets.saveChanges.saveInPreset.hold.0": "按住",
+  "presets.saveChanges.saveInPreset.hold.1": "以仅保存到预设中已包含的字段。",
+  "presets.saveChanges/error": "保存更改到预设失败。",
+  "presets.saveChanges.manual/description": "选择要包含到预设中的更改。",
+  "presets.cannotSaveChangesNoChanges": "没有需要保存的更改。",
+},
 "chat.json": {
   "actions/clearLastUsedModel": "清除最后使用的模型",
   "actions/clearLastUsedModel/error": "清除最后使用的模型失败。",
@@ -90,22 +137,50 @@ T = {
 
 
 def build(en_node, zh_node, transl, path, stats):
-    """Emit a dict following en's order; prefer existing zh value, else transl."""
+    """按 en 顺序输出，缺失键就地插入；同时保留 zh 里 en 已不存在的历史键。
+
+    纯粹的「插入」语义：不删除、不移动任何现有键，让 PR 的 diff 只有新增行。
+    zh-CN 里有 13 个 en 已移除的历史键（如 presets.commitChanges*，
+    上游已改名为 saveChanges），它们保留在原位，另行在 PR 描述中说明。
+    """
     if isinstance(en_node, dict):
+        zh = zh_node if isinstance(zh_node, dict) else {}
         out = collections.OrderedDict()
+
+        # stale: 在 zh 中但不在 en 中的键 —— 记录它原本紧跟其后的 en 键
+        stale_after = {}
+        zh_keys = list(zh.keys())
+        en_keys = set(en_node.keys())
+        for i, zk in enumerate(zh_keys):
+            if zk in en_keys:
+                continue
+            # 找这个 stale key 之后第一个属于 en 的键
+            anchor = None
+            for nk in zh_keys[i + 1:]:
+                if nk in en_keys:
+                    anchor = nk
+                    break
+            stale_after.setdefault(anchor, []).append(zk)
+
+        # 出现在所有 en 键之前的历史键
+        for zk in stale_after.pop(None, []):
+            out[zk] = zh[zk]
+
         for k, v in en_node.items():
-            sub_path = f"{path}.{k}" if path else k
-            zh_child = zh_node.get(k) if isinstance(zh_node, dict) else None
-            out[k] = build(v, zh_child, transl, sub_path, stats)
+            sub = f"{path}.{k}" if path else k
+            out[k] = build(v, zh.get(k), transl, sub, stats)
+            # 紧跟该 en 键之后的历史键，保持原位
+            for zk in stale_after.pop(k, []):
+                out[zk] = zh[zk]
+
         return out
-    # leaf
     if isinstance(zh_node, str):
-        if zh_node == en_node and path in transl:      # untranslated → replace
-            stats["filled"] += 1
+        if zh_node == en_node and path in transl:
+            stats["filled"].append(path)
             return transl[path]
         return zh_node
-    if path in transl:                                  # missing → insert
-        stats["filled"] += 1
+    if path in transl:
+        stats["filled"].append(path)
         return transl[path]
     stats["missing"].append(path)
     return en_node
@@ -113,23 +188,26 @@ def build(en_node, zh_node, transl, path, stats):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    grand = 0
+    total = 0
     for fname in sorted(os.listdir(EN_DIR)):
+        if not fname.endswith(".json"):
+            continue
         en = json.load(open(os.path.join(EN_DIR, fname), encoding="utf-8"),
                        object_pairs_hook=collections.OrderedDict)
         zp = os.path.join(ZH_DIR, fname)
         zh = json.load(open(zp, encoding="utf-8"),
-                       object_pairs_hook=collections.OrderedDict) if os.path.exists(zp) else {}
-        stats = {"filled": 0, "missing": []}
+                       object_pairs_hook=collections.OrderedDict) \
+            if os.path.exists(zp) else {}
+        stats = {"filled": [], "missing": []}
         merged = build(en, zh, T.get(fname, {}), "", stats)
         with open(os.path.join(OUT, fname), "w", encoding="utf-8") as f:
             json.dump(merged, f, ensure_ascii=False, indent=2)
             f.write("\n")
-        grand += stats["filled"]
-        print(f"{fname:16} filled={stats['filled']:3} still-en={len(stats['missing'])}")
+        total += len(stats["filled"])
+        print(f"{fname:18} filled={len(stats['filled']):3} still-en={len(stats['missing'])}")
         for k in stats["missing"]:
-            print("     still English:", k)
-    print(f"\ntotal filled: {grand}")
+            print("     STILL EN:", k)
+    print(f"\ntotal filled: {total}")
 
 
 if __name__ == "__main__":

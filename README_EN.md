@@ -110,7 +110,7 @@ Tested end-to-end on **LM Studio 0.4.30+2 / macOS (Apple Silicon)**:
 
 `pr-official/` contains everything needed for a PR to [lmstudio-ai/localization](https://github.com/lmstudio-ai/localization):
 
-- `zh-CN/*.json` — full files with 57 missing keys filled, key order identical to `en/`
+- `zh-CN/*.json` — full files with 94 missing keys filled, key order identical to `en/`
 - `PR_BODY.md` — PR description
 - `HOWTO.md` — step-by-step commands including the CLA comment
 
