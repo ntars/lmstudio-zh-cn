@@ -54,8 +54,12 @@ step "检查 LM Studio 运行状态"
 if pgrep -f "LM Studio" >/dev/null 2>&1; then
     printf '%s  LM Studio 正在运行，请先完全退出。%s\n' "$YELLOW" "$RESET"
     printf '  macOS: 关闭窗口后，还需在菜单栏图标处选择 Quit\n\n'
-    printf '  已退出？按 Enter 继续，Ctrl-C 中止: '
-    read -r _ </dev/tty || true
+    if [ -t 0 ]; then                     # 有交互终端才提示
+        printf '  已退出？按 Enter 继续，Ctrl-C 中止: '
+        read -r _ || true
+    else
+        printf '  （非交互环境，跳过等待；patch.py 会再次确认）\n'
+    fi
 else
     info "  未在运行"
 fi
