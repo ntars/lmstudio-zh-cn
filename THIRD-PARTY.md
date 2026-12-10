@@ -1,8 +1,8 @@
 # 第三方声明
 
-本仓库代码与文档采用 MIT 许可（全文见 `LICENSE`），全仓单一许可、不按目录分层。
-以下内容不在 MIT 覆盖范围内，逐项列出。唯一例外是 `pr-official/` 下的译文补丁：
-它要提交给上游 Apache-2.0 仓库合并，本仓库内容仍按 MIT 提供。
+本仓库代码与文档采用 MIT 许可（全文见 `LICENSE`），全仓单一许可、不按目录分层，
+`pr-official/` 与 `dict/`、脚本同属 MIT，不设例外。
+以下内容不在 MIT 覆盖范围内，逐项列出。
 
 ## 本项目
 
@@ -24,7 +24,7 @@ LM Studio 的著作权归其开发者所有。使用本补丁前请阅读并遵�
 
 ## 官方本地化仓库
 
-`pr-official/` 目录包含面向 [lmstudio-ai/localization](https://github.com/lmstudio-ai/localization) 的译文补丁。该上游仓库以 Apache-2.0 许可发布，本目录内容仍按本仓库的 MIT 提供，以便上游合并。
+`pr-official/` 目录包含面向 [lmstudio-ai/localization](https://github.com/lmstudio-ai/localization) 的译文补丁。该上游仓库以 Apache-2.0 许可发布，本目录内容仍按本仓库的 MIT 提供——MIT 可单向并入 Apache-2.0，提交合并不需要在本仓库内另立第二份许可。
 
 ## 参考的社区项目
 
